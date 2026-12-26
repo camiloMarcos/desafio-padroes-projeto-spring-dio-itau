@@ -52,25 +52,15 @@ public class EnderecoServiceImpl implements EnderecoService {
             return enderecosExistentes.get(0);
         }
 
-        Endereco enderecoViaCep = viaCepService.consultarCep(cep);
-        if (enderecoViaCep == null || enderecoViaCep.getCep() == null || enderecoViaCep.getCep().isBlank()) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "CEP não encontrado");
-        }
-
-        enderecoViaCep.setCep(validarCep(enderecoViaCep.getCep()));
+        Endereco enderecoViaCep = consultarEnderecoViaCep(cep);
         return enderecoRepository.save(enderecoViaCep);
     }
 
-
     // ATUALIZAR ENDEREÇO-BASE
-    // Atualmente, valida o endereço e o CEP, verifica se o ID existe, evita conflito quando o CEP muda e copia todos os campos
-    // estudar a leitura desse método, saber quais validações existem, o que está acontecendo.
-    // Vericica se o endececo é nulo antes de atualizar.
-    // Verifica se o ID do endereço existe antes de atualizar.
     @Override
     public Endereco update(Long id, Endereco endereco) {
         if (endereco == null) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Endereço é obrigatório");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Endereço é obrigatório");
         }
 
         Endereco enderecoExistente = findById(id);
@@ -83,21 +73,36 @@ public class EnderecoServiceImpl implements EnderecoService {
                     HttpStatus.CONFLICT, "Já existe um endereço cadastrado com esse CEP");
         }
 
-        enderecoExistente.setCep(novoCep);
-        enderecoExistente.setLogradouro(endereco.getLogradouro());
-        enderecoExistente.setComplemento(endereco.getComplemento());
-        enderecoExistente.setUnidade(endereco.getUnidade());
-        enderecoExistente.setBairro(endereco.getBairro());
-        enderecoExistente.setLocalidade(endereco.getLocalidade());
-        enderecoExistente.setUf(endereco.getUf());
-        enderecoExistente.setEstado(endereco.getEstado());
-        enderecoExistente.setRegiao(endereco.getRegiao());
-        enderecoExistente.setIbge(endereco.getIbge());
-        enderecoExistente.setGia(endereco.getGia());
-        enderecoExistente.setDdd(endereco.getDdd());
-        enderecoExistente.setSiafi(endereco.getSiafi());
+        Endereco enderecoViaCep = consultarEnderecoViaCep(novoCep);
+        copiarDadosEndereco(enderecoExistente, enderecoViaCep);
 
         return enderecoRepository.save(enderecoExistente);
+    }
+
+    private Endereco consultarEnderecoViaCep(String cep) {
+        Endereco enderecoViaCep = viaCepService.consultarCep(cep);
+        if (enderecoViaCep == null || enderecoViaCep.getCep() == null || enderecoViaCep.getCep().isBlank()) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "CEP não encontrado");
+        }
+
+        enderecoViaCep.setCep(validarCep(enderecoViaCep.getCep()));
+        return enderecoViaCep;
+    }
+
+    private void copiarDadosEndereco(Endereco destino, Endereco origem) {
+        destino.setCep(origem.getCep());
+        destino.setLogradouro(origem.getLogradouro());
+        destino.setComplemento(origem.getComplemento());
+        destino.setUnidade(origem.getUnidade());
+        destino.setBairro(origem.getBairro());
+        destino.setLocalidade(origem.getLocalidade());
+        destino.setUf(origem.getUf());
+        destino.setEstado(origem.getEstado());
+        destino.setRegiao(origem.getRegiao());
+        destino.setIbge(origem.getIbge());
+        destino.setGia(origem.getGia());
+        destino.setDdd(origem.getDdd());
+        destino.setSiafi(origem.getSiafi());
     }
 
 

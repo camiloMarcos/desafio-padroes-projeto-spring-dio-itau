@@ -68,9 +68,7 @@ public class EnderecoController {
 
     // ATUALIZAR ENDEREÇ
     @PutMapping("/{id}")
-    public ResponseEntity<EnderecoDto> update(
-            @PathVariable Long id,
-            @Valid @RequestBody EnderecoDto enderecoDto) {
+    public ResponseEntity<EnderecoDto> update(@PathVariable Long id, @Valid @RequestBody EnderecoDto enderecoDto) {
         Endereco endereco = modelMapper.map(enderecoDto, Endereco.class);
         Endereco enderecoAtualizado = enderecoService.update(id, endereco);
         return ResponseEntity.ok().body(modelMapper.map(enderecoAtualizado, EnderecoDto.class));
