@@ -44,7 +44,9 @@ public class ClienteServiceImpl implements ClienteService {
     // 3.2 Verificar se o endereço do cliente já existe pelo CEP, CASO NÃO EXISTA, integrar com a API do viaCep para persistir o retorno.
     // insrir cliente , vinculadndo o endereço (novo ou existente).
      public Cliente save(Cliente cliente) {
-       if (clienteRepository.existsByCpf(cliente.getCpf())) {
+       String cpf = normalizarCpf(cliente.getCpf());
+       cliente.setCpf(cpf);
+       if (clienteRepository.existsByCpf(cpf)) {
            throw new ResponseStatusException(HttpStatus.CONFLICT, "CPF já existe");
        }
 
@@ -56,13 +58,14 @@ public class ClienteServiceImpl implements ClienteService {
     // 4. ATUALIZAR um cliente. validando o ID, CPF duplicado E endereço.
     public Cliente update(Long id, Cliente cliente) {
         Cliente clienteExiste = findById(id);
-        
-        if (clienteRepository.existsByCpfAndIdNot(cliente.getCpf(), id)) { throw new ResponseStatusException(HttpStatus.CONFLICT, "CPF já cadastrado"
+
+        String cpf = normalizarCpf(cliente.getCpf());
+        if (clienteRepository.existsByCpfAndIdNot(cpf, id)) { throw new ResponseStatusException(HttpStatus.CONFLICT, "CPF já cadastrado"
     );
 }
         Endereco endereco = resolverEndereco(cliente.getEndereco());
         clienteExiste.setNome(cliente.getNome()); 
-        clienteExiste.setCpf(cliente.getCpf());
+        clienteExiste.setCpf(cpf);
         clienteExiste.setEmail(cliente.getEmail());
         clienteExiste.setTelefone(cliente.getTelefone());
         clienteExiste.setNumero(cliente.getNumero());
@@ -87,8 +90,16 @@ public class ClienteServiceImpl implements ClienteService {
 
     // 7. Método para BUSCAR um cliente pelo CPF
     public Cliente findByCpf(String cpf) {
-        return clienteRepository.findByCpf(cpf)
+        String cpfNormalizado = normalizarCpf(cpf);
+        return clienteRepository.findByCpf(cpfNormalizado)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Cliente não encontrado com CPF " + cpf));
+    }
+
+    private String normalizarCpf(String cpf) {
+        if (cpf == null || cpf.isBlank()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "CPF é obrigatório");
+        }
+        return cpf.replaceAll("\\D", "");
     }
 
 

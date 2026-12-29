@@ -1,6 +1,5 @@
 package one.digitalinnovation.desafio_padroes_projeto_spring.dtos;
 
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.Set;
@@ -64,7 +63,7 @@ class ClienteDtoValidationTest {
     }
 
     @Test
-    void rejectsMissingNameAndAcceptsNonblankCpfWithoutFormatValidation() {
+    void rejectsMissingNameAndInvalidCpf() {
         ClienteDto cliente = clienteComCep("01001000");
         cliente.setNome(" ");
         cliente.setCpf("123");
@@ -73,7 +72,7 @@ class ClienteDtoValidationTest {
 
         assertTrue(violations.stream()
                 .anyMatch(violation -> violation.getPropertyPath().toString().equals("nome")));
-        assertFalse(violations.stream()
+        assertTrue(violations.stream()
                 .anyMatch(violation -> violation.getPropertyPath().toString().equals("cpf")));
     }
 

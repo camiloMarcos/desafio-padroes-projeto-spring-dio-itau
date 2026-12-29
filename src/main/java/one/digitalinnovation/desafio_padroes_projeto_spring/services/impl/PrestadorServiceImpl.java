@@ -52,9 +52,11 @@ public class PrestadorServiceImpl  implements PrestadorService {
     //Vai verificar se o endereço do prestador já existe pelo CEP, CASO NÃO EXISTA, integrar com a API do viaCep para persistir o retorno.
     @Override
     public Prestador save(Prestador prestador) {
-         validarPrestadorECPF(prestador);
+        validarPrestadorECPF(prestador);
+        String cpf = normalizarCpf(prestador.getCpf());
+        prestador.setCpf(cpf);
         // Verifica se o CPF já existe
-        if(prestadorRepository.existsByCpf(prestador.getCpf())) {
+        if (prestadorRepository.existsByCpf(cpf)) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "CPF já existe");
         }
         prestador.setEndereco(resolverEndereco(prestador.getEndereco()));
@@ -69,12 +71,13 @@ public class PrestadorServiceImpl  implements PrestadorService {
         validarPrestadorECPF(prestador);
         // Implementação do método update
         Prestador prestadorExistente = findById(id);
-        
-        if (prestadorRepository.existsByCpfAndIdNot(prestador.getCpf(), id)) { throw new ResponseStatusException(HttpStatus.CONFLICT, "CPF já cadastrado");}
+
+        String cpf = normalizarCpf(prestador.getCpf());
+        if (prestadorRepository.existsByCpfAndIdNot(cpf, id)) { throw new ResponseStatusException(HttpStatus.CONFLICT, "CPF já cadastrado");}
 
         Endereco endereco = resolverEndereco(prestador.getEndereco());
         prestadorExistente.setNome(prestador.getNome());
-        prestadorExistente.setCpf(prestador.getCpf());
+        prestadorExistente.setCpf(cpf);
         prestadorExistente.setProfissao(prestador.getProfissao());
         prestadorExistente.setEndereco(endereco);
         return prestadorRepository.save(prestadorExistente);
@@ -146,4 +149,28 @@ public class PrestadorServiceImpl  implements PrestadorService {
                     HttpStatus.BAD_REQUEST, "CPF é obrigatório");
         }
     }
+
+    private String normalizarCpf(String cpf) {
+        return cpf.replaceAll("\\D", "");
+    }
+
+
+    @Override
+    public Prestador findByCpf(String cpf) {
+        if (cpf == null || cpf.isBlank()) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST, "CPF é obrigatório");
+        }
+
+        String cpfNormalizado = normalizarCpf(cpf);
+        Prestador prestador = prestadorRepository.findByCpf(cpfNormalizado);
+
+        if (prestador == null) {
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND, "Prestador não encontrado com CPF " + cpf);
+        }
+        return prestador;
+    }
+
+
 }

@@ -20,7 +20,7 @@ public class ClienteDto {
     private String nome;
 
     @NotBlank(message = "CPF é obrigatório")
-    //@CPF(message = "CPF inválido") //validação de CPF.
+    @CPF(message = "CPF inválido")
     private String cpf;
     @Email(message = "E-mail inválido")
     private String email;

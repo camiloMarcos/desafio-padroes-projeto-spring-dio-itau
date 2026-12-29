@@ -60,7 +60,7 @@ class ClienteServiceImplTest {
         String cep = "01001-000";
         String cepNormalizado = "01001000";
         Cliente cliente = new Cliente();
-        cliente.setCpf("123");
+        cliente.setCpf("529.982.247-25");
         Endereco enderecoInformado = new Endereco();
         enderecoInformado.setCep(cep);
         cliente.setEndereco(enderecoInformado);
@@ -68,7 +68,7 @@ class ClienteServiceImplTest {
         Endereco enderecoViaCep = new Endereco();
         enderecoViaCep.setCep(cep);
 
-        when(clienteRepository.existsByCpf("123")).thenReturn(false);
+        when(clienteRepository.existsByCpf("52998224725")).thenReturn(false);
         when(enderecoRepository.findByCep(cepNormalizado)).thenReturn(Optional.empty());
         when(enderecoRepository.findByCep(cep)).thenReturn(Optional.empty());
         when(viaCepService.consultarCep(cepNormalizado)).thenReturn(enderecoViaCep);
@@ -77,10 +77,26 @@ class ClienteServiceImplTest {
 
         Cliente resultado = clienteService.save(cliente);
 
+        assertEquals("52998224725", resultado.getCpf());
         assertSame(enderecoViaCep, resultado.getEndereco());
         assertEquals(cepNormalizado, resultado.getEndereco().getCep());
         verify(enderecoRepository).save(enderecoViaCep);
         verify(clienteRepository).save(cliente);
+    }
+
+    @Test
+    void saveNormalizesCpfBeforeCheckingForDuplicates() {
+        Cliente cliente = new Cliente();
+        cliente.setCpf("529.982.247-25");
+        when(clienteRepository.existsByCpf("52998224725")).thenReturn(true);
+
+        ResponseStatusException exception = assertThrows(
+                ResponseStatusException.class,
+                () -> clienteService.save(cliente));
+
+        assertEquals(HttpStatus.CONFLICT, exception.getStatusCode());
+        assertEquals("52998224725", cliente.getCpf());
+        verifyNoInteractions(enderecoRepository, viaCepService);
     }
 
     @Test
@@ -141,20 +157,21 @@ class ClienteServiceImplTest {
         existente.setEndereco(enderecoExistente);
 
         Cliente dadosAtualizados = new Cliente();
-        dadosAtualizados.setCpf("123");
+        dadosAtualizados.setCpf("529.982.247-25");
         dadosAtualizados.setNumero("250");
         Endereco enderecoInformado = new Endereco();
         enderecoInformado.setCep(cep);
         dadosAtualizados.setEndereco(enderecoInformado);
 
         when(clienteRepository.findById(id)).thenReturn(Optional.of(existente));
-        when(clienteRepository.existsByCpfAndIdNot("123", id)).thenReturn(false);
+        when(clienteRepository.existsByCpfAndIdNot("52998224725", id)).thenReturn(false);
         when(enderecoRepository.findByCep(cepNormalizado)).thenReturn(Optional.empty());
         when(enderecoRepository.findByCep(cep)).thenReturn(Optional.of(enderecoExistente));
         when(clienteRepository.save(existente)).thenReturn(existente);
 
         Cliente resultado = clienteService.update(id, dadosAtualizados);
 
+        assertEquals("52998224725", resultado.getCpf());
         assertSame(enderecoExistente, resultado.getEndereco());
         assertEquals("250", resultado.getNumero());
         verifyNoInteractions(viaCepService);
@@ -177,5 +194,13 @@ class ClienteServiceImplTest {
         List<Cliente> resultado = clienteService.findByNome("inexistente");
 
         assertEquals(List.of(), resultado);
+    }
+
+    @Test
+    void findByCpfNormalizesFormattedCpfBeforeSearching() {
+        Cliente cliente = new Cliente();
+        when(clienteRepository.findByCpf("52998224725")).thenReturn(Optional.of(cliente));
+
+        assertSame(cliente, clienteService.findByCpf("529.982.247-25"));
     }
 }

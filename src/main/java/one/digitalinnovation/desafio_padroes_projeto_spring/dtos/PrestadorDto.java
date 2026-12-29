@@ -1,15 +1,19 @@
 package one.digitalinnovation.desafio_padroes_projeto_spring.dtos;
 
 import jakarta.validation.constraints.NotBlank;
-import
+import jakarta.validation.constraints.Null;
+import org.hibernate.validator.constraints.br.CPF;
+
+
 
 public class PrestadorDto {
 
+    @Null(message = "O ID é gerado pelo sistema")
     private Long id;
     private String nome;
     
     @NotBlank(message = "CPF é obrigatório")
-    //@CPF(message = "CPF inválido") //validação de CPF
+    @CPF(message = "CPF inválido")
     private String cpf;
     private String profissao;
     private EnderecoDto endereco;
