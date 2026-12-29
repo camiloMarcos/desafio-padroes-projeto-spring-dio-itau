@@ -2,6 +2,9 @@ HELP.md
 target/
 /TESTES_CLIENTE_POSTMAN.md
 /TESTES_ENDERECO_POSTMAN.md
+/TESTES_PRESTADOR_POSTMAN.md
+/TESTES_PRESTADOR_POSTMAN.md
+
 .mvn/wrapper/maven-wrapper.jar
 !**/src/main/**/target/
 !**/src/test/**/target/

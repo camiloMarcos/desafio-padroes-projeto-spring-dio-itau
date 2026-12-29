@@ -10,6 +10,7 @@ public class PrestadorDto {
 
     @Null(message = "O ID é gerado pelo sistema")
     private Long id;
+    @NotBlank(message = "Nome é obrigatório")
     private String nome;
     
     @NotBlank(message = "CPF é obrigatório")
