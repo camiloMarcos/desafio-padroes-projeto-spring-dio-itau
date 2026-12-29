@@ -34,9 +34,25 @@ seu próprio número.
    endereço-base.
 5. Salva o cliente com seu próprio `numero`.
 
-`EnderecoServiceImpl.save` rejeita um segundo endereço-base com o mesmo CEP.
-Isso não impede cadastrar outro cliente com esse CEP: o fluxo de Cliente
-reutiliza o endereço-base existente.
+## Cadastro direto de endereço
+
+No `POST /enderecos`, o corpo precisa informar o CEP. O serviço procura um
+endereço-base existente usando o CEP normalizado e o formato com hífen. Se
+encontrar, reutiliza o registro; caso contrário, consulta o ViaCEP e salva os
+dados retornados com o CEP normalizado. Assim, repetir o cadastro para um CEP
+existente não cria outro endereço-base.
+
+## Atualização direta de endereço
+
+No `PUT /enderecos/{id}`, informe o CEP no corpo. O serviço valida o CEP,
+verifica se ele já pertence a outro endereço e, se pertencer, responde com
+conflito. Caso contrário, consulta o ViaCEP e atualiza os dados gerais do
+registro existente, preservando seu ID. A consulta também acontece quando o
+CEP não mudou, permitindo atualizar os dados retornados pelo ViaCEP.
+
+Os outros campos enviados no corpo do PUT não são usados: os dados gerais são
+obtidos do ViaCEP. Como o endereço-base pode ser compartilhado, a atualização
+fica visível para todos os clientes ou prestadores associados a ele.
 
 O campo `numero` é opcional. Dados específicos adicionais do imóvel, como
 bloco ou apartamento, ainda não são separados por cliente neste modelo.
